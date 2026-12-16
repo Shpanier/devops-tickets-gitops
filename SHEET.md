@@ -41,6 +41,7 @@
 | ‏`kubectl apply -f <file>` | יוצר או משנה את מה שכתוב בקובץ |
 | ‏`kubectl get pods`, ‏`kubectl get pods -w` | ה־pods; ‏`-w` ממשיך לרוץ ומדפיס שורה בכל שינוי, עד Ctrl+C |
 | ‏`kubectl get deploy <name> -o wide` | ה־Deployment: כמה עותקים מוכנים (`READY`), וה־image שלו (`IMAGES`) |
+| ‏`kubectl describe pod <pod>`, ‏`kubectl logs <pod>` | הפרטים והאירועים של pod; מה שהוא הדפיס |
 | ‏`kubectl scale deployment <name> --replicas=<n>` | משנה את מספר העותקים, ישר ב־cluster |
 | ‏`kubectl rollout undo deployment/<name>` | מחזיר Deployment לגרסה הקודמת שלו, ישר ב־cluster |
 | ‏`kubectl -n <namespace> wait --for=condition=Ready pods --all --timeout=<time>` | מחכה שכל ה־pods של ה־namespace מוכנים |
