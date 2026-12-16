@@ -1,7 +1,7 @@
 # The box office: Git decides what runs
 
 A small web app in Node.js: a box office that sells tickets to one concert. In this exercise Argo CD runs it from
-your Git repository: a commit is the only way to change what runs.
+your Git repository.
 
 The exercise runs in the REINS Edu chat. Its first message is the formula sheet (also here: `SHEET.md`) and your
 personal values; then come the steps. Every command runs in the terminal, from this folder

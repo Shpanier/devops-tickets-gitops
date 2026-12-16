@@ -15,7 +15,7 @@
 | הלשונית `PORTS` | הפורטים של ה־Codespace. סמל הגלובוס בשורה של 8080 פותח את האפליקציה בדפדפן |
 | ‏`cd "$CODESPACE_VSCODE_FOLDER"` | חזרה לתיקייה הראשית של ה־repository. כל הפקודות רצות ממנה |
 | ‏`date +%T` | השעה עכשיו, בשניות. למשל `14:03:27` |
-| ‏`echo $<VAR>` | מדפיס משתנה סביבה. ב־Codespace: ‏`GITHUB_REPOSITORY` הוא `<user>/<repo>` של ה־repository, ו־`GITHUB_TOKEN` הוא ה־token של ה־Codespace. למשל `echo $HOME` |
+| ‏`echo $<VAR>` | מדפיס משתנה סביבה. ב־Codespace: ‏`GITHUB_REPOSITORY` הוא `<user>/<repo>` של ה־repository, ו־`GITHUB_TOKEN` הוא ה־token שלו: שייך ל־Codespace הזה, ופותח את ה־repository שלו לקריאה ולכתיבה. למשל `echo $HOME` |
 
 ## 2. האפליקציה
 
@@ -27,6 +27,7 @@
 | ‏`chart/tickets/` | ה־chart של Helm של האפליקציה, מוכן: התבניות, ‏`values.yaml` (ברירות המחדל, ובהן המזהה), ו־`values-main.yaml` (האולם הראשי: שלושה עותקים, ‏Postgres, והתג של הגרסה) |
 | ‏`/stats` | מה האפליקציה יודעת: ‏`sold`, ‏`version`, ‏`host` (ה־pod שענה), ‏`store`, ‏`id` |
 | ‏`/health`, ‏`/ready` | ‏200 כל עוד ה־process עונה; ‏200 רק כשהאפליקציה פתוחה למכירה ומסד הנתונים שלה עונה |
+| הדף של האפליקציה | בדפדפן, מהלשונית `PORTS`: ההופעה, קנייה של כרטיס, וה־pod שענה |
 
 ## 3. ‏Docker, ‏kind ו־kubectl
 
@@ -43,10 +44,13 @@
 | ‏`kubectl scale deployment <name> --replicas=<n>` | משנה את מספר העותקים, ישר ב־cluster |
 | ‏`kubectl rollout undo deployment/<name>` | מחזיר Deployment לגרסה הקודמת שלו, ישר ב־cluster |
 | ‏`kubectl -n <namespace> wait --for=condition=Ready pods --all --timeout=<time>` | מחכה שכל ה־pods של ה־namespace מוכנים |
+| ‏`kubectl -n <namespace> create secret generic <name> --from-literal=<key>=<value>` | יוצר Secret ישר ב־cluster, בלי קובץ, כדי שסוד לא ייכנס ל־Git. כותבים `--from-literal` לכל מפתח, ו־`--from-file=<key>=<file>` לוקח את הערך מקובץ. למשל `kubectl create secret generic mail --from-literal=user=news --from-literal=host=mail-server` |
+| ‏`kubectl -n <namespace> label secret <name> <key>=<value>` | מוסיף label ל־Secret. למשל `kubectl label secret mail team=news` |
+| ‏`kubectl -n <namespace> delete secret <name>` | מוחק Secret, למשל כדי ליצור אותו מחדש עם ערך אחר |
 
 ## 4. ‏Git ו־GitHub
 
-‏Git שומר את ההיסטוריה של הקבצים כ־commits, ו־GitHub שומר עותק שלה בענן. בפרק הזה שולחים שינוי ל־GitHub, קוראים את ההיסטוריה, ומבטלים commit.
+‏Git שומר את ההיסטוריה של הקבצים כ־commits, ו־GitHub שומר עותק שלה בענן. בפרק הזה שולחים שינוי ל־GitHub, קוראים את ההיסטוריה, מבטלים commit, ומשנים את ההגדרות של repository.
 
 | פקודה | מה היא עושה, והארגומנטים |
 |---|---|
@@ -56,6 +60,9 @@
 | ‏`git push` | שולח את ה־commits ל־repository ב־GitHub |
 | ‏`git log --oneline -<n>` | ‏n ה־commits האחרונים, שורה לכל אחד: המספר המקוצר שלו וההודעה |
 | ‏`git revert --no-edit <commit>` | ‏commit חדש שמבטל commit קודם. ‏`HEAD` הוא ה־commit האחרון. שניהם נשארים בהיסטוריה |
+| ‏**Settings**, ‏**Change visibility** | בדף של ה־repository ב־GitHub, בלשונית Settings, בסוף הדף: מי רואה את ה־repository. ‏`Private`: רק אתם. ‏`Public`: כל אחד באינטרנט |
+| ‏**Settings**, ‏**Deploy keys**, ‏**Add deploy key** | מפתח SSH שפותח רק את ה־repository הזה. מדביקים את החלק הציבורי של המפתח. בלי סימון ב־**Allow write access** הוא פותח לקריאה בלבד |
+| ‏`ssh-keygen -t ed25519 -f <file> -N ""` | יוצר זוג מפתחות SSH: ‏`<file>` הוא החלק הפרטי, ו־`<file>.pub` הציבורי. למשל `ssh-keygen -t ed25519 -f ~/my-key -N ""`, ואז `cat ~/my-key.pub` |
 
 ## 5. ‏Argo CD
 
@@ -63,10 +70,10 @@
 
 | פקודה | מה היא עושה, והארגומנטים |
 |---|---|
-| ‏`SYNC` | ‏`Synced`: ה־cluster זהה ל־Git. ‏`OutOfSync`: יש הבדל. ‏`Unknown`: ‏Argo CD לא הצליח לקרוא את ה־repository |
+| ‏`SYNC` | ‏`Synced`: ה־cluster זהה ל־Git. ‏`OutOfSync`: יש הבדל. ‏`Unknown`: ‏Argo CD לא הצליח להשוות, וההודעה שלו אומרת למה |
 | ‏`HEALTH` | ‏`Healthy`: מה שרץ עובד. ‏`Progressing`: עוד מתעדכן. ‏`Degraded`: נתקע. ‏`Missing`: עוד לא נוצר ב־cluster |
 | ‏`REVISION` | ה־commit ש־Argo CD השווה אליו, במספר המלא שלו |
-| ‏`-o jsonpath='{.status.conditions[0].message}{"\n"}'` | אחרי `kubectl -n argocd get application <name>`: ההודעה של התקלה האחרונה, אם יש |
+| ‏`-o jsonpath='{.status.conditions[0].message}{"\n"}'` | אחרי `kubectl -n argocd get application <name>`: ההודעה של Argo CD על תקלה, אם יש |
 | ‏annotation בשם `argocd.argoproj.io/refresh` | מבקש מ־Argo CD לבדוק את ה־repository עכשיו. בלעדיו הוא בודק בעצמו כל כמה דקות |
 | ‏`operation` עם `sync` | מבקש מ־Argo CD להחיל עכשיו את מה שב־Git |
 
@@ -95,7 +102,7 @@ spec:
       selfHeal: <true or false>   # true: also undoes changes made in the cluster
 ```
 
-**המבנה של Secret של repository:**
+**המבנה של Secret של repository, ש־Argo CD נכנס איתו:**
 
 ```yaml
 apiVersion: v1
@@ -107,10 +114,12 @@ metadata:
     argocd.argoproj.io/secret-type: repository   # Argo CD reads it
 stringData:
   type: git
-  url: <the repository's address, as in repoURL>
-  username: <user>        # with a token
+  url: <exactly the repoURL of the Application>
+  # with a token, and an address https://github.com/<user>/<repo>.git
+  username: x-access-token
   password: <token>
-  sshPrivateKey: <key>    # or, instead, with SSH
+  # or, instead of these two, with an SSH key, and an address git@github.com:<user>/<repo>.git
+  sshPrivateKey: <the private key>
 ```
 
 ## 6. פקודת המדידה: `./probe <name>`
